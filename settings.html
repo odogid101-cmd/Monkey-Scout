@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+/* GitHub Pages does not support .htaccess — hide .html in the address bar */
+(function () {
+  try {
+    var path = location.pathname || "";
+    if (/\.html$/i.test(path) && path.toLowerCase() !== "/index.html") {
+      var clean = path.replace(/\.html$/i, "");
+      if (clean.length > 1 && clean.endsWith("/")) clean = clean.slice(0, -1);
+      history.replaceState(null, "", clean + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
+<meta charset="utf-8" />
+<title>Settings | Monkey Scout</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f7f5;
+  --bg-soft: #eef2f0;
+  --card: #ffffff;
+  --card-hover: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #087447;
+  --accent-2: #065f3a;
+  --accent-soft: rgba(8, 116, 71, 0.10);
+  --gradient: linear-gradient(135deg, #10b981 0%, #087447 55%, #065f46 100%);
+  --success: #059669;
+  --danger: #ef4444;
+  --warning: #d97706;
+  --border: rgba(15, 23, 42, 0.08);
+  --soft-border: rgba(15, 23, 42, 0.04);
+  --radius: 14px;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --font-size: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 10% -15%, rgba(16, 185, 129, 0.10), transparent 55%),
+    radial-gradient(700px 360px at 100% 0%, rgba(8, 116, 71, 0.06), transparent 50%);
+  color: var(--text);
+  padding: 20px 16px 48px;
+  max-width: 560px;
+  margin: 0 auto;
+  font-size: var(--font-size);
+  min-height: 100dvh;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.back-btn {
+  width: 40px; height: 40px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 11px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  box-shadow: var(--shadow);
+  transition: background .15s, transform .15s;
+}
+.back-btn:hover { background: var(--card-hover); transform: translateX(-2px); }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 22px 4px 10px;
+}
+
+.profile-card {
+  background: var(--card);
+  padding: 18px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.avatar {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: var(--gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+  position: relative;
+  box-shadow: 0 8px 18px rgba(8, 116, 71, 0.28);
+}
+.avatar-badge {
+  position: absolute;
+  bottom: -2px; right: -2px;
+  width: 14px; height: 14px;
+  background: var(--success);
+  border-radius: 50%;
+  border: 2px solid var(--card);
+}
+.profile-info { flex: 1; min-width: 0; }
+.profile-info .name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-info .email { font-size: 12.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.setting-item, .upgrade-group {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  transition: background .15s, border-color .15s;
+}
+.setting-item {
+  padding: 15px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.setting-item:hover { background: var(--card-hover); border-color: rgba(8, 116, 71, 0.22); }
+.setting-item .title { font-weight: 600; font-size: 14px; }
+.setting-item .subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.chevron { color: var(--muted); font-size: 16px; flex-shrink: 0; }
+.setting-item.danger-item .title { color: var(--danger); }
+.setting-item.danger-item:hover { border-color: rgba(239, 68, 68, 0.28); }
+
+.upgrade-group { padding: 14px 16px; }
+.upgrade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.plan-item {
+  background: var(--bg-soft);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: border-color .15s, background .15s;
+}
+.plan-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.plan-item .price { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+.toggle-row {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+.toggle-row .label-wrap .title { font-weight: 600; font-size: 14px; }
+.toggle-row .label-wrap .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: #cbd5e1; transition: .3s; border-radius: 26px;
+}
+.slider:before {
+  position: absolute; content: "";
+  height: 20px; width: 20px; left: 3px; bottom: 3px;
+  background: #fff; transition: .3s; border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+input:checked + .slider { background: var(--accent); }
+input:checked + .slider:before { transform: translateX(20px); }
+
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 300; padding: 16px;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: var(--card);
+  padding: 24px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.modal-content h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  letter-spacing: -0.02em;
+}
+.input, select {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(8, 116, 71, 0.12);
+  background: #fff;
+}
+.btn {
+  background: var(--gradient);
+  color: #fff;
+  border: none;
+  padding: 13px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  transition: opacity .15s, transform .15s;
+  box-shadow: 0 8px 18px rgba(8, 116, 71, 0.25);
+}
+.btn:hover { opacity: 0.95; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.btn.secondary {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: none;
+  margin-top: 10px;
+}
+.btn.danger-btn {
+  background: var(--danger);
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.22);
+}
+.alert {
+  padding: 11px 13px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.alert.success { background: rgba(5, 150, 105, 0.10); color: var(--success); border: 1px solid rgba(5, 150, 105, 0.22); }
+.alert.error { background: rgba(239, 68, 68, 0.10); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.22); }
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.setting-row label { font-size: 14px; font-weight: 500; }
+
+.footer-note {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 28px;
+  line-height: 1.5;
+}
+
+/* Progressive Web App installation */
+.pwa-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f8f3 100%);
+  border: 1px solid rgba(8,116,71,.16);
+  border-radius: 16px;
+  padding: 17px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.pwa-card-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.pwa-app-icon {
+  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  color:#fff;background:linear-gradient(145deg,#10a66c,#075c3b);
+  font-size:21px;font-weight:800;box-shadow:0 8px 18px rgba(8,116,71,.2);
+}
+.pwa-card-title {font-size:14px;font-weight:800;color:var(--text);}
+.pwa-card-copy {font-size:12px;line-height:1.65;color:var(--muted);margin-top:4px;}
+.pwa-install-btn {
+  width:100%;border:0;border-radius:11px;padding:13px 15px;
+  background:var(--gradient);color:#fff;font-size:13px;font-weight:800;
+  cursor:pointer;box-shadow:0 8px 18px rgba(8,116,71,.2);
+}
+.pwa-install-btn:disabled {opacity:.55;cursor:not-allowed;}
+.pwa-install-status {font-size:11.5px;line-height:1.55;color:var(--muted);margin-top:10px;}
+.pwa-help {font-size:11.5px;line-height:1.6;color:var(--muted);margin-top:8px;}
+
+</style>
+  <meta name="theme-color" content="#075C3B">
+  <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" onclick="window.location='dashboard.html'" aria-label="Back">←</button>
+  Settings
+</div>
+
+<div class="profile-card">
+  <div class="avatar" id="profileAvatar">U<span class="avatar-badge"></span></div>
+  <div class="profile-info">
+    <div class="name" id="profileName">Loading…</div>
+    <div class="email" id="profileEmail">—</div>
+  </div>
+  <div class="badge" id="userBadge">Free</div>
+</div>
+
+<div class="section-label">Appearance</div>
+<div class="setting-item" onclick="openModal('appModal')">
+  <div>
+    <div class="title">App preferences</div>
+    <div class="subtitle" id="appSettingSummary">Theme: System · Text: 16px</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<div class="toggle-row">
+  <div class="label-wrap">
+    <div class="title">Notifications</div>
+    <div class="subtitle">Email & in-app alerts</div>
+  </div>
+  <label class="switch">
+    <input type="checkbox" id="notifToggleInline" checked>
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="toggle-row" id="pushRow">
+  <div class="label-wrap">
+    <div class="title">Device notifications</div>
+    <div class="subtitle" id="pushStatus">Off — alerts when a paper is ready</div>
+  </div>
+  <label class="switch">
+    <input type="checkbox" id="pushToggle">
+    <span class="slider"></span>
+  </label>
+</div>
+
+
+
+<div class="section-label">Monkey Scout App</div>
+<section class="pwa-card" aria-labelledby="pwaCardTitle">
+  <div class="pwa-card-top">
+    <div class="pwa-app-icon" aria-hidden="true">MS</div>
+    <div>
+      <div class="pwa-card-title" id="pwaCardTitle">Install Monkey Scout</div>
+      <p class="pwa-card-copy">Add Monkey Scout to your device for a faster, app-like experience and access to previously cached pages when offline.</p>
+    </div>
+  </div>
+  <button type="button" class="pwa-install-btn" id="ms-settings-install">Download / Install App</button>
+  <p class="pwa-install-status" id="ms-install-status" role="status" aria-live="polite">Checking whether this device supports installation…</p>
+  <p class="pwa-help" id="ms-install-help">Your browser may show an installation confirmation. On iPhone or iPad, use Safari's Share menu and choose “Add to Home Screen”.</p>
+</section>
+
+<div class="toggle-row">
+  <div class="label-wrap">
+    <div class="title">Auto-save drafts</div>
+    <div class="subtitle">Save paper edits automatically</div>
+  </div>
+  <label class="switch">
+    <input type="checkbox" id="autoSaveToggle" checked>
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="section-label">Account</div>
+<div class="setting-item" onclick="openModal('passwordModal')">
+  <div>
+    <div class="title">Change password</div>
+    <div class="subtitle">Secure your account with a new password</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<div class="setting-item" onclick="openModal('emailModal')">
+  <div>
+    <div class="title">Email preferences</div>
+    <div class="subtitle">Manage verification & recovery email</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<div class="section-label">Credits</div>
+<div class="upgrade-group">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <div style="font-weight:700;font-size:14px;">Your balance</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">All accounts currently have unlimited credits</div>
+    </div>
+    <div style="font-size:28px;font-weight:800;color:var(--accent);">∞</div>
+  </div>
+</div>
+
+<div class="section-label">Data & privacy</div>
+<div class="setting-item" onclick="exportData()">
+  <div>
+    <div class="title">Export my data</div>
+    <div class="subtitle">Download papers & chat history (JSON)</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<div class="setting-item" onclick="openModal('privacyModal')">
+  <div>
+    <div class="title">Privacy & consent</div>
+    <div class="subtitle">Research usage & analytics</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<div class="section-label">Danger zone</div>
+<div class="setting-item danger-item" onclick="confirmLogout()">
+  <div>
+    <div class="title">Sign out</div>
+    <div class="subtitle">End this session on this device</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+<div class="setting-item danger-item" onclick="openModal('deleteModal')">
+  <div>
+    <div class="title">Delete account</div>
+    <div class="subtitle">Permanently remove your data</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+<p class="footer-note">Monkey Scout · Academic workspace<br>Settings sync when signed in</p>
+
+<div class="modal" id="appModal">
+  <div class="modal-content">
+    <h3>App preferences</h3>
+    <div class="setting-row">
+      <label>Theme</label>
+      <select id="themeSelect" class="input" style="width:150px;margin:0">
+        <option value="system">System</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label>Text size</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="range" id="fontSizeRange" min="12" max="20" value="16" style="width:110px">
+        <span id="fontSizeValue" style="font-size:13px;color:var(--muted);min-width:36px">16px</span>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label>Reduce motion</label>
+      <label class="switch">
+        <input type="checkbox" id="reduceMotionToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="btn" onclick="saveAppSettings()">Save preferences</button>
+    <button class="btn secondary" onclick="closeModal('appModal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="passwordModal">
+  <div class="modal-content">
+    <h3>Change password</h3>
+    <div id="alertBox"></div>
+    <button class="btn secondary" style="margin-bottom:14px" onclick="sendPasswordCode()">
+      Send code to <span id="emailForCode">your email</span>
+    </button>
+    <div id="passwordForm" style="display:none">
+      <input class="input" id="codeInput" placeholder="6-digit verification code" autocomplete="one-time-code">
+      <input class="input" id="newPassInput" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password">
+      <input class="input" id="confirmPassInput" type="password" placeholder="Confirm new password">
+      <button class="btn" onclick="changePassword()">Update password</button>
+    </div>
+    <button class="btn secondary" onclick="closeModal('passwordModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="emailModal">
+  <div class="modal-content">
+    <h3>Email preferences</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">
+      Your verified email is used for login recovery and important account notices.
+    </p>
+    <input class="input" id="displayEmail" readonly style="opacity:0.9">
+    <div class="toggle-row" style="margin:0 0 12px;padding:12px;border-radius:10px;box-shadow:none">
+      <div class="label-wrap">
+        <div class="title" style="font-size:13px">Product updates</div>
+        <div class="subtitle">Occasional feature announcements</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="productEmailToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="btn" onclick="saveEmailPrefs()">Save</button>
+    <button class="btn secondary" onclick="closeModal('emailModal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="privacyModal">
+  <div class="modal-content">
+    <h3>Privacy & consent</h3>
+    <div class="toggle-row" style="margin-bottom:10px;padding:12px;border-radius:10px;box-shadow:none">
+      <div class="label-wrap">
+        <div class="title" style="font-size:13px">Usage analytics</div>
+        <div class="subtitle">Help improve Monkey Scout</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="analyticsToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row" style="margin-bottom:14px;padding:12px;border-radius:10px;box-shadow:none">
+      <div class="label-wrap">
+        <div class="title" style="font-size:13px">Research improvement</div>
+        <div class="subtitle">Anonymous paper quality signals</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="researchToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="btn" onclick="savePrivacy()">Save preferences</button>
+    <button class="btn secondary" onclick="closeModal('privacyModal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="deleteModal">
+  <div class="modal-content">
+    <h3 style="color:var(--danger)">Delete account</h3>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:16px">
+      This permanently deletes your profile, papers, and chat history. This action cannot be undone.
+    </p>
+    <input class="input" id="deleteConfirmInput" placeholder='Type DELETE to confirm'>
+    <button class="btn danger-btn" onclick="deleteAccount()">Delete my account</button>
+    <button class="btn secondary" onclick="closeModal('deleteModal')">Cancel</button>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://term-paper-n4kl.onrender.com";
+let currentUser = null;
+let appSettings = {
+  theme: "light",
+  fontSize: 16,
+  notifications: true,
+  autoSave: true,
+  reduceMotion: false,
+  productEmail: true,
+  analytics: true,
+  research: false
+};
+
+document.addEventListener("DOMContentLoaded", async () => {
+  loadAppSettings();
+  const userId = localStorage.getItem("user_id");
+  if (userId) await loadProfile(userId);
+  else window.location.href = "setup-signin.html";
+
+  document.getElementById("notifToggleInline").addEventListener("change", (e) => {
+    appSettings.notifications = e.target.checked;
+    persistSettings();
+  });
+  document.getElementById("autoSaveToggle").addEventListener("change", (e) => {
+    appSettings.autoSave = e.target.checked;
+    persistSettings();
+  });
+});
+
+function loadAppSettings() {
+  try {
+    const saved = localStorage.getItem("app_settings");
+    if (saved) appSettings = { ...appSettings, ...JSON.parse(saved) };
+  } catch (_) {}
+
+  document.getElementById("themeSelect").value = appSettings.theme || "light";
+  document.getElementById("fontSizeRange").value = appSettings.fontSize;
+  document.getElementById("fontSizeValue").innerText = appSettings.fontSize + "px";
+  document.getElementById("notifToggleInline").checked = !!appSettings.notifications;
+  document.getElementById("autoSaveToggle").checked = appSettings.autoSave !== false;
+  document.getElementById("reduceMotionToggle").checked = !!appSettings.reduceMotion;
+  document.getElementById("productEmailToggle").checked = appSettings.productEmail !== false;
+  document.getElementById("analyticsToggle").checked = appSettings.analytics !== false;
+  document.getElementById("researchToggle").checked = !!appSettings.research;
+
+  document.documentElement.style.setProperty("--font-size", appSettings.fontSize + "px");
+  updateSummary();
+}
+
+function persistSettings() {
+  localStorage.setItem("app_settings", JSON.stringify(appSettings));
+  const uid = localStorage.getItem("user_id");
+  if (uid) {
+    fetch(`${API_URL}/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: uid,
+        theme: appSettings.theme,
+        font_size: appSettings.fontSize,
+        notifications: appSettings.notifications,
+        auto_save: appSettings.autoSave
+      })
+    }).catch(() => {});
+  }
+}
+
+function saveAppSettings() {
+  appSettings.theme = document.getElementById("themeSelect").value;
+  appSettings.fontSize = Number(document.getElementById("fontSizeRange").value);
+  appSettings.reduceMotion = document.getElementById("reduceMotionToggle").checked;
+  persistSettings();
+  document.documentElement.style.setProperty("--font-size", appSettings.fontSize + "px");
+  updateSummary();
+  closeModal("appModal");
+}
+
+function updateSummary() {
+  document.getElementById("appSettingSummary").innerText =
+    `Theme: ${appSettings.theme} · Text: ${appSettings.fontSize}px`;
+}
+
+document.getElementById("fontSizeRange").oninput = (e) => {
+  document.getElementById("fontSizeValue").innerText = e.target.value + "px";
+};
+
+async function loadProfile(userId) {
+  try {
+    const res = await fetch(`${API_URL}/me?user_id=${userId}`);
+    const data = await res.json();
+    if (res.ok && data.user) {
+      currentUser = data.user;
+      const initial = (currentUser.username || "U")[0].toUpperCase();
+      document.getElementById("profileAvatar").childNodes[0].nodeValue = initial;
+      document.getElementById("profileName").innerText = currentUser.username || "User";
+      document.getElementById("profileEmail").innerText = currentUser.email || "";
+      document.getElementById("emailForCode").innerText = currentUser.email || "your email";
+      document.getElementById("displayEmail").value = currentUser.email || "";
+    } else {
+      logout();
+    }
+  } catch (_) {}
+}
+
+function toggleUpgrade() {
+  const plans = document.getElementById("upgradePlans");
+  const arrow = document.getElementById("upgradeArrow");
+  const hidden = plans.style.display === "none";
+  plans.style.display = hidden ? "block" : "none";
+  arrow.innerText = hidden ? "▾" : "▸";
+}
+
+function selectPlan(plan) {
+  alert(`${plan} plan selected.\n\nConnect your payment provider here to complete upgrade.`);
+}
+
+async function sendPasswordCode() {
+  if (!currentUser?.email) return;
+  const res = await fetch(`${API_URL}/request-reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: currentUser.email, purpose: "change_password" })
+  });
+  const data = await res.json().catch(() => ({}));
+  showAlert(data.message || data.error || (res.ok ? "Code sent" : "Failed"), res.ok ? "success" : "error");
+  if (res.ok) document.getElementById("passwordForm").style.display = "block";
+}
+
+async function changePassword() {
+  const code = document.getElementById("codeInput").value.trim();
+  const new_password = document.getElementById("newPassInput").value;
+  const confirm = document.getElementById("confirmPassInput").value;
+  if (!code || !new_password) {
+    showAlert("Enter the code and a new password", "error");
+    return;
+  }
+  if (new_password.length < 8) {
+    showAlert("Password must be at least 8 characters", "error");
+    return;
+  }
+  if (new_password !== confirm) {
+    showAlert("Passwords do not match", "error");
+    return;
+  }
+  let res = await fetch(`${API_URL}/change-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: currentUser.id, code, new_password })
+  });
+  if (res.status === 404) {
+    res = await fetch(`${API_URL}/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: currentUser.email, code, new_password })
+    });
+  }
+  const data = await res.json().catch(() => ({}));
+  showAlert(data.message || data.error || (res.ok ? "Updated" : "Failed"), res.ok ? "success" : "error");
+  if (res.ok) setTimeout(() => closeModal("passwordModal"), 1400);
+}
+
+function showAlert(msg, type) {
+  document.getElementById("alertBox").innerHTML = `<div class="alert ${type}">${msg}</div>`;
+  setTimeout(() => { document.getElementById("alertBox").innerHTML = ""; }, 4000);
+}
+
+function saveEmailPrefs() {
+  appSettings.productEmail = document.getElementById("productEmailToggle").checked;
+  persistSettings();
+  closeModal("emailModal");
+}
+
+function savePrivacy() {
+  appSettings.analytics = document.getElementById("analyticsToggle").checked;
+  appSettings.research = document.getElementById("researchToggle").checked;
+  persistSettings();
+  closeModal("privacyModal");
+}
+
+function exportData() {
+  const payload = {
+    exported_at: new Date().toISOString(),
+    user: currentUser,
+    settings: appSettings,
+    note: "Papers and chat history can be exported from the dashboard Recent Papers list when available."
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `monkey-scout-export-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function confirmLogout() {
+  if (confirm("Sign out of Monkey Scout on this device?")) logout();
+}
+
+async function deleteAccount() {
+  const confirmText = document.getElementById("deleteConfirmInput").value.trim();
+  if (confirmText !== "DELETE") {
+    alert("Type DELETE in capital letters to confirm.");
+    return;
+  }
+  const btn = document.querySelector('#deleteModal .danger-btn');
+  if (btn) btn.disabled = true;
+  try {
+    // Unsubscribe browser push first, when present.
+    try {
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg && await reg.pushManager.getSubscription();
+        if (sub) {
+          const uid = localStorage.getItem("user_id") || "";
+          try { await fetch(`${API_URL}/push/unsubscribe`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid,endpoint:sub.endpoint})}); } catch (_) {}
+          await sub.unsubscribe();
+        }
+      }
+    } catch (_) {}
+    const uid = localStorage.getItem("user_id") || "";
+    let response = await fetch(`${API_URL}/account`, {method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid})});
+    if (!response.ok) response = await fetch(`${API_URL}/delete-account`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid})});
+    if (!response.ok) throw new Error("Account deletion failed. Please try again.");
+    localStorage.clear(); sessionStorage.clear();
+    window.location.href = "https://monkeyscout.cv/#sign-in";
+  } catch (err) {
+    alert(err.message || "Account deletion failed.");
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function logout() {
+  localStorage.removeItem("user_id");
+  window.location.href = "https://monkeyscout.cv/#sign-in";
+}
+
+/* ===== Web Push ===== */
+const PUSH_API = API_URL;
+let pushBusy = false;
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+async function refreshPushUI() {
+  const status = document.getElementById("pushStatus");
+  const toggle = document.getElementById("pushToggle");
+  if (!toggle) return;
+
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (status) status.textContent = "Not supported in this browser";
+    toggle.checked = false;
+    toggle.disabled = true;
+    return;
+  }
+
+  if (Notification.permission === "denied") {
+    if (status) status.textContent = "Blocked — allow notifications in browser settings";
+    toggle.checked = false;
+    toggle.disabled = true;
+    return;
+  }
+
+  let subscribed = false;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      const sub = await reg.pushManager.getSubscription();
+      subscribed = !!sub && Notification.permission === "granted";
+    }
+  } catch (_) {}
+
+  toggle.disabled = false;
+  toggle.checked = subscribed;
+  if (status) {
+    status.textContent = subscribed
+      ? "On — alerts when a paper is ready"
+      : "Off — alerts when a paper is ready";
+  }
+}
+
+async function enablePush() {
+  const status = document.getElementById("pushStatus");
+  const uid = localStorage.getItem("user_id");
+  if (!uid) throw new Error("Sign in first");
+
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("Permission not granted");
+
+  const reg = await navigator.serviceWorker.register("./sw.js");
+  await navigator.serviceWorker.ready;
+
+  const keyRes = await fetch(`${PUSH_API}/push/vapid-public-key`);
+  const keyData = await keyRes.json();
+  if (!keyRes.ok || !keyData.publicKey) {
+    throw new Error(keyData.error || "Server push keys not configured");
+  }
+
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+    });
+  }
+
+  const res = await fetch(`${PUSH_API}/push/subscribe`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: uid, subscription: sub.toJSON() }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Could not enable notifications");
+
+  localStorage.setItem("push_enabled", "1");
+}
+
+async function disablePush() {
+  const uid = localStorage.getItem("user_id");
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (reg) {
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe();
+      if (uid) {
+        await fetch(`${PUSH_API}/push/unsubscribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: uid, endpoint }),
+        });
+      }
+    }
+  }
+  localStorage.removeItem("push_enabled");
+}
+
+async function onPushToggleChange(e) {
+  if (pushBusy) return;
+  const toggle = e.target;
+  const wantOn = toggle.checked;
+  pushBusy = true;
+  toggle.disabled = true;
+  const status = document.getElementById("pushStatus");
+  try {
+    if (wantOn) {
+      if (status) status.textContent = "Turning on…";
+      await enablePush();
+    } else {
+      if (status) status.textContent = "Turning off…";
+      await disablePush();
+    }
+  } catch (err) {
+    console.error(err);
+    alert(err.message || "Could not update notifications");
+  } finally {
+    pushBusy = false;
+    await refreshPushUI();
+  }
+}
+
+document.getElementById("pushToggle")?.addEventListener("change", onPushToggleChange);
+refreshPushUI();
+</script>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>
